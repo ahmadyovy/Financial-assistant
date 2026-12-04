@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Accounting & Financial Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #22c55e;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 text-xl font-extrabold shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg leading-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                        AI Accounting & Financial Assistant
+                    </h1>
+                    <p class="text-xs text-slate-400">Pembukuan & Modul Perhitungan Komisi Otomatis</p>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center gap-2 overflow-x-auto py-1">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </button>
+                <button onclick="switchTab('ledger')" id="nav-ledger" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800">
+                    <i class="fa-solid fa-receipt"></i> Buku Kas & Transaksi
+                </button>
+                <button onclick="switchTab('calculator')" id="nav-calculator" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> Kalkulator Komisi
+                </button>
+                <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Laporan Laba Rugi
+                </button>
+                <button onclick="resetDataConfirm()" class="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs transition border border-red-500/20" title="Reset Semua Data">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="max-w-7xl mx-auto w-full p-4 md:p-6 flex-grow space-y-6">
+
+        <!-- TAB 1: OVERVIEW DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content space-y-6">
+            <!-- Summary Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- Total Income -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Pemasukan</p>
+                        <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs"><i class="fa-solid fa-arrow-down-left"></i></span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-emerald-400 mt-2" id="stat-total-income">Rp 0</h2>
+                    <p class="text-[11px] text-slate-400 mt-2" id="stat-income-count">0 transaksi lunas</p>
+                </div>
+
+                <!-- Total Expense -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-rose-500/10 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Pengeluaran</p>
+                        <span class="p-2 rounded-lg bg-rose-500/10 text-rose-400 text-xs"><i class="fa-solid fa-arrow-up-right"></i></span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-rose-400 mt-2" id="stat-total-expense">Rp 0</h2>
+                    <p class="text-[11px] text-slate-400 mt-2" id="stat-expense-count">0 transaksi pengeluaran</p>
+                </div>
+
+                <!-- Net Profit -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-teal-500/10 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Laba Bersih (Net Profit)</p>
+                        <span class="p-2 rounded-lg bg-teal-500/10 text-teal-400 text-xs"><i class="fa-solid fa-wallet"></i></span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-teal-300 mt-2" id="stat-net-profit">Rp 0</h2>
+                    <p class="text-[11px] text-slate-400 mt-2">Margin: <span id="stat-profit-margin" class="font-bold text-slate-200">0%</span></p>
+                </div>
+
+                <!-- Pending Receivables / Commissions -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-amber-500/10 rounded-full blur-xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Komisi / Piutang Pending</p>
+                        <span class="p-2 rounded-lg bg-amber-500/10 text-amber-400 text-xs"><i class="fa-solid fa-clock font-bold"></i></span>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-amber-400 mt-2" id="stat-pending-amount">Rp 0</h2>
+                    <p class="text-[11px] text-slate-400 mt-2" id="stat-pending-count">0 transaksi tertunda</p>
+                </div>
+
+            </div>
+
+            <!-- Financial Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Cashflow Bar Chart -->
+                <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-extrabold text-slate-200 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-emerald-400"></i> Arus Kas (Cash Flow Per Bulan)
+                        </h3>
+                        <span class="text-xs text-slate-400">6 Bulan Terakhir</span>
+                    </div>
+                    <div class="h-64 sm:h-72 w-full">
+                        <canvas id="cashflowChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Expense Category Pie Chart -->
+                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-slate-200 text-sm mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-teal-400"></i> Kategori Pengeluaran
+                        </h3>
+                        <div class="h-56 w-full flex items-center justify-center">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="text-center pt-3 border-t border-slate-800 text-xs text-slate-400">
+                        Visualisasi alokasi pengeluaran operasional & tim
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: TRANSACTION LEDGER & MANAGER -->
+        <div id="tab-ledger" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Add New Transaction Form -->
+                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl h-fit">
+                    <h3 class="font-extrabold text-slate-200 text-base mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-square-plus text-emerald-400"></i> Catat Transaksi Baru
+                    </h3>
+                    <form id="transaction-form" onsubmit="handleAddTransaction(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Tanggal Transaksi</label>
+                            <input type="date" id="tx-date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Deskripsi / Keterangan</label>
+                            <input type="text" id="tx-desc" placeholder="Contoh: Komisi Pemasangan Hi-Fi Block A" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1">Jenis Transaksi</label>
+                                <select id="tx-type" onchange="adjustCategoryOptions()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                                    <option value="INCOME">Pemasukan (Income)</option>
+                                    <option value="EXPENSE">Pengeluaran (Expense)</option>
+                                    <option value="COMMISSION">Komisi Sales (Income)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1">Kategori</label>
+                                <select id="tx-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                                    <!-- Options updated dynamically -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1">Nominal (Rp)</label>
+                                <input type="number" id="tx-amount" min="1" placeholder="260000" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 mb-1">Status Pembayaran</label>
+                                <select id="tx-status" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                                    <option value="PAID">Lunas (Paid)</option>
+                                    <option value="PENDING">Pending (Piutang)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i> Simpan Transaksi
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Ledger Table & Search/Filters -->
+                <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <h3 class="font-extrabold text-slate-200 text-base">Buku Kas & Riwayat Transaksi</h3>
+                        
+                        <!-- Filters -->
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <input type="text" id="search-input" oninput="renderLedgerTable()" placeholder="Cari deskripsi..." class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500 w-full sm:w-40">
+                            
+                            <select id="filter-type" onchange="renderLedgerTable()" class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none">
+                                <option value="ALL">Semua Jenis</option>
+                                <option value="INCOME">Pemasukan</option>
+                                <option value="EXPENSE">Pengeluaran</option>
+                                <option value="COMMISSION">Komisi</option>
+                            </select>
+
+                            <select id="filter-status" onchange="renderLedgerTable()" class="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none">
+                                <option value="ALL">Semua Status</option>
+                                <option value="PAID">Lunas</option>
+                                <option value="PENDING">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-950 text-slate-400 font-bold uppercase tracking-wider border-b border-slate-800">
+                                <tr>
+                                    <th class="p-3">Tanggal</th>
+                                    <th class="p-3">Deskripsi</th>
+                                    <th class="p-3">Kategori</th>
+                                    <th class="p-3">Nominal</th>
+                                    <th class="p-3">Status</th>
+                                    <th class="p-3 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledger-table-body" class="divide-y divide-slate-800">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TAB 3: QUICK COMMISSION & PAYOUT CALCULATOR -->
+        <div id="tab-calculator" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Calculator Controls -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                    <div>
+                        <h3 class="font-extrabold text-slate-100 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-calculator text-emerald-400"></i> Hitung Pembagian Komisi Tim
+                        </h3>
+                        <p class="text-xs text-slate-400">Kalkulasi margin overriding leader & pembayaran komisi ke sales binaan.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Jumlah Unit Terpasang (Installed)</label>
+                            <input type="number" id="calc-units" value="10" min="1" oninput="calculateCommissionSplit()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Total Komisi Per Unit (Gross Rate)</label>
+                            <input type="number" id="calc-gross-rate" value="260000" oninput="calculateCommissionSplit()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 mb-1">Hak Komisi Sales Binaan (Per Unit)</label>
+                            <input type="number" id="calc-sales-rate" value="180000" oninput="calculateCommissionSplit()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 space-y-1">
+                        <p class="font-bold text-slate-300">Rumus Pembagian:</p>
+                        <p>• Margin Leader = Total Komisi - Komisi Sales</p>
+                        <p>• Total Bagi Hasil = Unit × Hak Masing-masing</p>
+                    </div>
+
+                    <button onclick="saveCalcResultToLedger()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-file-circle-plus"></i> Post Payout Ke Buku Kas
+                    </button>
+                </div>
+
+                <!-- Calculator Output Cards -->
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between space-y-6">
+                    <div>
+                        <h4 class="font-extrabold text-slate-200 text-sm mb-4">Hasil Pembagian & Overriding Margin</h4>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                                <span class="text-[11px] font-bold text-slate-400 block">Total Gross Komisi</span>
+                                <span class="text-xl font-extrabold text-slate-100 mt-1 block" id="calc-out-gross">Rp 0</span>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/30 bg-amber-500/5">
+                                <span class="text-[11px] font-bold text-amber-400 block">Payout Sales Binaan</span>
+                                <span class="text-xl font-extrabold text-amber-300 mt-1 block" id="calc-out-sales">Rp 0</span>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 bg-emerald-500/5">
+                                <span class="text-[11px] font-bold text-emerald-400 block">Margin Leader (Net)</span>
+                                <span class="text-xl font-extrabold text-emerald-300 mt-1 block" id="calc-out-leader">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 text-xs">
+                        <div class="flex justify-between text-slate-400">
+                            <span>Per Unit Overriding Profit:</span>
+                            <span class="font-bold text-emerald-400" id="calc-out-unit-leader">Rp 80.000 / unit</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>Persentase Bagi Hasil Sales:</span>
+                            <span class="font-bold text-slate-200" id="calc-out-sales-share">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: AUTO-REPORT GENERATOR (PROFIT & LOSS) -->
+        <div id="tab-reports" class="tab-content hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-file-invoice-dollar text-emerald-400"></i> Laporan Laba Rugi (Profit & Loss Statement)
+                        </h2>
+                        <p class="text-xs text-slate-400">Laporan otomatis berdasarkan akumulasi data di buku kas</p>
+                    </div>
+
+                    <!-- Export Actions -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-csv text-emerald-400"></i> Export CSV
+                        </button>
+                        <button onclick="exportToJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition flex items-center gap-2">
+                            <i class="fa-solid fa-code text-teal-400"></i> Export JSON
+                        </button>
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Print / PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Content Area -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-6 space-y-6 font-mono text-xs">
+                    <div class="text-center border-b border-slate-800 pb-4">
+                        <h3 class="text-base font-bold text-slate-100 uppercase">RINGKASAN LAPORAN FINANSIAL</h3>
+                        <p class="text-slate-400 text-[11px] mt-0.5">Periode Operasional & Operasi Sales</p>
+                    </div>
+
+                    <!-- Income Section -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-emerald-400 border-b border-slate-800/80 pb-1 uppercase">1. PENDAPATAN (REVENUE)</h4>
+                        <div class="flex justify-between text-slate-300 pl-4">
+                            <span>Komisi Penjualan / Pemasangan Active</span>
+                            <span id="report-income-commission">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300 pl-4">
+                            <span>Pendapatan Operasional Lainnya</span>
+                            <span id="report-income-other">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-slate-100 pl-4 pt-1 border-t border-slate-800/60">
+                            <span>TOTAL PENDAPATAN (GROSS)</span>
+                            <span id="report-income-total" class="text-emerald-400">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Expense Section -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-rose-400 border-b border-slate-800/80 pb-1 uppercase">2. BEBAN & PENGELUARAN (EXPENSES)</h4>
+                        <div class="flex justify-between text-slate-300 pl-4">
+                            <span>Payout / Komisi Tim Sales Binaan</span>
+                            <span id="report-expense-payout">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300 pl-4">
+                            <span>Biaya Operasional & Admin</span>
+                            <span id="report-expense-opex">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-slate-300 pl-4">
+                            <span>Biaya Marketing & Iklan</span>
+                            <span id="report-expense-marketing">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-slate-100 pl-4 pt-1 border-t border-slate-800/60">
+                            <span>TOTAL BEBAN OPERASIONAL</span>
+                            <span id="report-expense-total" class="text-rose-400">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Net Summary -->
+                    <div class="border-t-2 border-slate-700 pt-3 flex justify-between items-center text-sm font-bold">
+                        <span class="text-slate-100 uppercase">LABA BERSIH OPERASIONAL (NET PROFIT)</span>
+                        <span id="report-net-total" class="text-teal-300 text-base">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-900/60 py-4 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>AI Accounting & Financial Assistant &copy; 2026.</p>
+            <p class="text-emerald-400 font-medium">Sistem Keuangan & Kalkulasi Komisi Otomatis</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-emerald-500 text-slate-950 px-4 py-3 rounded-xl font-bold text-xs shadow-2xl transition-all duration-300 transform translate-y-20 opacity-0 flex items-center gap-2 z-50">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span id="toast-message">Notifikasi Berhasil</span>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Default Sample Transactions Data
+        const sampleTransactions = [
+            { id: '1', date: '2026-12-01', desc: 'Komisi Pemasangan Hi-Fi Perum Blok A (5 Unit)', type: 'COMMISSION', category: 'Sales Commission', amount: 1300000, status: 'PAID' },
+            { id: '2', date: '2026-12-01', desc: 'Payout Komisi Sales Binaan (Pak Budi)', type: 'EXPENSE', category: 'Team Payout', amount: 900000, status: 'PAID' },
+            { id: '3', date: '2026-12-02', desc: 'Cetak Brosur & Banner Marketing', type: 'EXPENSE', category: 'Marketing', amount: 150000, status: 'PAID' },
+            { id: '4', date: '2026-12-03', desc: 'Komisi Pemasangan Hi-Fi Klaster Asri (3 Unit)', type: 'COMMISSION', category: 'Sales Commission', amount: 780000, status: 'PAID' },
+            { id: '5', date: '2026-12-04', desc: 'Komisi Pemasangan Ruko Niaga (4 Unit)', type: 'COMMISSION', category: 'Sales Commission', amount: 1040000, status: 'PENDING' }
+        ];
+
+        let state = {
+            transactions: []
+        };
+
+        // Chart References
+        let cashflowChartInstance = null;
+        let categoryChartInstance = null;
+
+        // Load & Save Storage
+        function loadStorage() {
+            const saved = localStorage.getItem('ai_accounting_state');
+            if (saved) {
+                try {
+                    state = JSON.parse(saved);
+                } catch(e) {
+                    state.transactions = sampleTransactions;
+                }
+            } else {
+                state.transactions = sampleTransactions;
+            }
+        }
+
+        function saveStorage() {
+            localStorage.setItem('ai_accounting_state', JSON.stringify(state));
+        }
+
+        // Switch Navigation Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900 text-slate-400 hover:text-slate-100 border border-slate-800';
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20';
+            }
+
+            if (tabId === 'dashboard') {
+                renderCharts();
+            }
+        }
+
+        // Category Adjustment depending on Transaction Type
+        function adjustCategoryOptions() {
+            const type = document.getElementById('tx-type').value;
+            const catSelect = document.getElementById('tx-category');
+            catSelect.innerHTML = '';
+
+            let options = [];
+            if (type === 'INCOME' || type === 'COMMISSION') {
+                options = ['Sales Commission', 'Sales Revenue', 'Operational Income', 'Other Income'];
+            } else {
+                options = ['Team Payout', 'Marketing', 'Operational', 'Transport/Bensin', 'Other Expense'];
+            }
+
+            options.forEach(opt => {
+                const el = document.createElement('option');
+                el.value = opt;
+                el.textContent = opt;
+                catSelect.appendChild(el);
+            });
+        }
+
+        // Add Transaction Handler
+        function handleAddTransaction(e) {
+            e.preventDefault();
+            const date = document.getElementById('tx-date').value;
+            const desc = document.getElementById('tx-desc').value;
+            const type = document.getElementById('tx-type').value;
+            const category = document.getElementById('tx-category').value;
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const status = document.getElementById('tx-status').value;
+
+            const newTx = {
+                id: Date.now().toString(),
+                date,
+                desc,
+                type,
+                category,
+                amount,
+                status
+            };
+
+            state.transactions.unshift(newTx);
+            saveStorage();
+            updateUI();
+
+            document.getElementById('transaction-form').reset();
+            document.getElementById('tx-date').valueAsDate = new Date();
+            adjustCategoryOptions();
+            showToast('Transaksi berhasil ditambahkan!');
+        }
+
+        // Delete Transaction
+        function deleteTransaction(id) {
+            if (confirm('Hapus transaksi ini dari buku kas?')) {
+                state.transactions = state.transactions.filter(t => t.id !== id);
+                saveStorage();
+                updateUI();
+                showToast('Transaksi dihapus');
+            }
+        }
+
+        // Update All UI Dashboard & Ledger
+        function updateUI() {
+            // Stats Calculations
+            let totalIncome = 0;
+            let incomeCount = 0;
+            let totalExpense = 0;
+            let expenseCount = 0;
+            let pendingAmount = 0;
+            let pendingCount = 0;
+
+            state.transactions.forEach(t => {
+                if (t.status === 'PAID') {
+                    if (t.type === 'INCOME' || t.type === 'COMMISSION') {
+                        totalIncome += t.amount;
+                        incomeCount++;
+                    } else if (t.type === 'EXPENSE') {
+                        totalExpense += t.amount;
+                        expenseCount++;
+                    }
+                } else if (t.status === 'PENDING') {
+                    pendingAmount += t.amount;
+                    pendingCount++;
+                }
+            });
+
+            const netProfit = totalIncome - totalExpense;
+            const margin = totalIncome > 0 ? Math.round((netProfit / totalIncome) * 100) : 0;
+
+            // Update Metric Cards
+            document.getElementById('stat-total-income').innerText = formatIDR(totalIncome);
+            document.getElementById('stat-income-count').innerText = `${incomeCount} transaksi lunas`;
+            document.getElementById('stat-total-expense').innerText = formatIDR(totalExpense);
+            document.getElementById('stat-expense-count').innerText = `${expenseCount} transaksi pengeluaran`;
+            document.getElementById('stat-net-profit').innerText = formatIDR(netProfit);
+            document.getElementById('stat-profit-margin').innerText = `${margin}%`;
+            document.getElementById('stat-pending-amount').innerText = formatIDR(pendingAmount);
+            document.getElementById('stat-pending-count').innerText = `${pendingCount} transaksi pending`;
+
+            renderLedgerTable();
+            renderReports();
+            renderCharts();
+        }
+
+        // Render Ledger Table
+        function renderLedgerTable() {
+            const tbody = document.getElementById('ledger-table-body');
+            if (!tbody) return;
+
+            const searchQuery = document.getElementById('search-input').value.toLowerCase();
+            const filterType = document.getElementById('filter-type').value;
+            const filterStatus = document.getElementById('filter-status').value;
+
+            tbody.innerHTML = '';
+
+            const filtered = state.transactions.filter(t => {
+                const matchSearch = t.desc.toLowerCase().includes(searchQuery);
+                const matchType = filterType === 'ALL' || t.type === filterType;
+                const matchStatus = filterStatus === 'ALL' || t.status === filterStatus;
+                return matchSearch && matchType && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500">Tidak ada transaksi ditemukan</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-950/60 transition';
+
+                const isIncome = t.type === 'INCOME' || t.type === 'COMMISSION';
+                const statusBadge = t.status === 'PAID' 
+                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">LUNAS</span>`
+                    : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">PENDING</span>`;
+
+                tr.innerHTML = `
+                    <td class="p-3 text-slate-400 font-mono">${t.date}</td>
+                    <td class="p-3 font-semibold text-slate-200">${t.desc}</td>
+                    <td class="p-3 text-slate-400">${t.category}</td>
+                    <td class="p-3 font-bold font-mono ${isIncome ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${isIncome ? '+' : '-'}${formatIDR(t.amount)}
+                    </td>
+                    <td class="p-3">${statusBadge}</td>
+                    <td class="p-3 text-center">
+                        <button onclick="deleteTransaction('${t.id}')" class="text-rose-400 hover:text-rose-300 p-1">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Commission Split Calculator Logic
+        function calculateCommissionSplit() {
+            const units = parseFloat(document.getElementById('calc-units').value) || 0;
+            const grossRate = parseFloat(document.getElementById('calc-gross-rate').value) || 0;
+            const salesRate = parseFloat(document.getElementById('calc-sales-rate').value) || 0;
+
+            const totalGross = units * grossRate;
+            const totalSales = units * salesRate;
+            const leaderMarginPerUnit = grossRate - salesRate;
+            const totalLeader = units * leaderMarginPerUnit;
+
+            const salesSharePercent = totalGross > 0 ? Math.round((totalSales / totalGross) * 100) : 0;
+
+            document.getElementById('calc-out-gross').innerText = formatIDR(totalGross);
+            document.getElementById('calc-out-sales').innerText = formatIDR(totalSales);
+            document.getElementById('calc-out-leader').innerText = formatIDR(totalLeader);
+
+            document.getElementById('calc-out-unit-leader').innerText = `${formatIDR(leaderMarginPerUnit)} / unit`;
+            document.getElementById('calc-out-sales-share').innerText = `${salesSharePercent}%`;
+        }
+
+        // Post Calculation to Ledger
+        function saveCalcResultToLedger() {
+            const units = parseFloat(document.getElementById('calc-units').value) || 0;
+            const grossRate = parseFloat(document.getElementById('calc-gross-rate').value) || 0;
+            const salesRate = parseFloat(document.getElementById('calc-sales-rate').value) || 0;
+
+            const totalGross = units * grossRate;
+            const totalSales = units * salesRate;
+
+            const today = new Date().toISOString().split('T')[0];
+
+            // Record Gross Commission Income
+            state.transactions.unshift({
+                id: Date.now().toString(),
+                date: today,
+                desc: `Komisi Gross Pemasangan (${units} Unit)`,
+                type: 'COMMISSION',
+                category: 'Sales Commission',
+                amount: totalGross,
+                status: 'PAID'
+            });
+
+            // Record Sales Payout Expense
+            state.transactions.unshift({
+                id: (Date.now() + 1).toString(),
+                date: today,
+                desc: `Payout Komisi Tim Sales (${units} Unit)`,
+                type: 'EXPENSE',
+                category: 'Team Payout',
+                amount: totalSales,
+                status: 'PAID'
+            });
+
+            saveStorage();
+            updateUI();
+            showToast('Hasil kalkulasi berhasil dicatat ke Buku Kas!');
+        }
+
+        // Render Reports P&L
+        function renderReports() {
+            let commIncome = 0;
+            let otherIncome = 0;
+            let payoutExpense = 0;
+            let opexExpense = 0;
+            let marketingExpense = 0;
+
+            state.transactions.forEach(t => {
+                if (t.status === 'PAID') {
+                    if (t.type === 'COMMISSION' || t.category === 'Sales Commission') {
+                        commIncome += t.amount;
+                    } else if (t.type === 'INCOME') {
+                        otherIncome += t.amount;
+                    } else if (t.type === 'EXPENSE') {
+                        if (t.category === 'Team Payout') payoutExpense += t.amount;
+                        else if (t.category === 'Marketing') marketingExpense += t.amount;
+                        else opexExpense += t.amount;
+                    }
+                }
+            });
+
+            const totalInc = commIncome + otherIncome;
+            const totalExp = payoutExpense + opexExpense + marketingExpense;
+            const netProfit = totalInc - totalExp;
+
+            document.getElementById('report-income-commission').innerText = formatIDR(commIncome);
+            document.getElementById('report-income-other').innerText = formatIDR(otherIncome);
+            document.getElementById('report-income-total').innerText = formatIDR(totalInc);
+
+            document.getElementById('report-expense-payout').innerText = formatIDR(payoutExpense);
+            document.getElementById('report-expense-opex').innerText = formatIDR(opexExpense);
+            document.getElementById('report-expense-marketing').innerText = formatIDR(marketingExpense);
+            document.getElementById('report-expense-total').innerText = formatIDR(totalExp);
+
+            document.getElementById('report-net-total').innerText = formatIDR(netProfit);
+        }
+
+        // Render Charts using Chart.js
+        function renderCharts() {
+            // Cashflow Chart
+            const ctxCash = document.getElementById('cashflowChart')?.getContext('2d');
+            if (ctxCash) {
+                if (cashflowChartInstance) cashflowChartInstance.destroy();
+
+                cashflowChartInstance = new Chart(ctxCash, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                        datasets: [
+                            {
+                                label: 'Pemasukan',
+                                data: [1200000, 1800000, 2400000, 2100000, 2800000, 3120000],
+                                backgroundColor: '#22c55e',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Pengeluaran',
+                                data: [600000, 900000, 1100000, 850000, 1200000, 1050000],
+                                backgroundColor: '#f43f5e',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans' } } }
+                        },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+                        }
+                    }
+                });
+            }
+
+            // Category Pie Chart
+            const ctxCat = document.getElementById('categoryChart')?.getContext('2d');
+            if (ctxCat) {
+                if (categoryChartInstance) categoryChartInstance.destroy();
+
+                categoryChartInstance = new Chart(ctxCat, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Team Payout', 'Marketing', 'Operasional'],
+                        datasets: [{
+                            data: [900000, 150000, 200000],
+                            backgroundColor: ['#f59e0b', '#06b6d4', '#ec4899']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Export Utilities
+        function exportToCSV() {
+            let csv = 'ID,Tanggal,Deskripsi,Jenis,Kategori,Nominal,Status\n';
+            state.transactions.forEach(t => {
+                csv += `"${t.id}","${t.date}","${t.desc}","${t.type}","${t.category}",${t.amount},"${t.status}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `financial_ledger_${new Date().toISOString().split('T')[0]}.csv`);
+            a.click();
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        function exportToJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.transactions, null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", `financial_backup_${new Date().toISOString().split('T')[0]}.json`);
+            a.click();
+            showToast('File JSON backup berhasil diunduh!');
+        }
+
+        // Helper Functions
+        function formatIDR(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function resetDataConfirm() {
+            if (confirm("Reset seluruh data ke pengaturan awal?")) {
+                localStorage.removeItem('ai_accounting_state');
+                location.reload();
+            }
+        }
+
+        // Initialization
+        window.onload = function() {
+            loadStorage();
+            document.getElementById('tx-date').valueAsDate = new Date();
+            adjustCategoryOptions();
+            calculateCommissionSplit();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
